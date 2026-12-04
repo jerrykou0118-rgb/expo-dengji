@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>展会客户登记</title>
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="展会登记">
+<meta name="theme-color" content="#f3f4f5">
 <style>
 :root{--bg:#f3f4f5;--card:#fff;--ink:#2b2f33;--sub:#5f666c;--green:#086843;--dark:#33383d;--line:#c9cdd1;--soft:#e6e8ea}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -208,6 +213,7 @@ $('#sumPdf').onclick=()=>{const rs=picked(),d=new Date();
 /* 导航 */
 function show(t){['add','mine','out'].forEach(k=>$('#'+k).hidden=k!==t);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)))}
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){show(b.dataset.tab);window.scrollTo(0,0)}};
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 (async()=>{await openDb();$('#who').textContent=me?('登记人：'+me):'填写登记人';await refresh();if(!me)askMe()})();
 </script>
 </body>
