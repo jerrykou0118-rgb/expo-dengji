@@ -34,6 +34,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--green);o
 .chips button[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff;font-weight:700}
 .photo{display:flex;align-items:center;justify-content:center;width:100%;min-height:120px;border:1px dashed var(--line);background:var(--bg);color:var(--sub);font-weight:700;overflow:hidden}
 .photo img{width:100%;display:block}
+.album{display:flex;align-items:center;justify-content:center;width:100%;margin-top:8px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:6}
 .btn{flex:1;border:0;background:var(--green);color:#fff;font:inherit;font-weight:700;font-size:17px;padding:14px;min-height:52px}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
@@ -95,6 +96,8 @@ th{color:var(--sub);font-size:12px;white-space:nowrap}
   <label class="f" for="cam">名片</label>
   <label class="photo" id="photoBox" for="cam">拍名片</label>
   <input id="cam" type="file" accept="image/*" capture="environment" hidden>
+  <label class="btn ghost small album" for="album">从相册选</label>
+  <input id="album" type="file" accept="image/*" hidden>
   <label class="f" for="company">公司</label><input id="company" type="text" required>
   <label class="f" for="name">姓名</label><input id="name" type="text" required>
   <label class="f" for="title">职务</label><input id="title" type="text">
@@ -130,7 +133,7 @@ th{color:var(--sub);font-size:12px;white-space:nowrap}
 <script>
 const EVENT='上海轴承展';
 const GROUPS=[
- {k:'industry',t:'行业',multi:false,o:['风电','冶金','矿山','机床','造纸','工程机械','电机','贸易商','其他']},
+ {k:'industry',t:'行业',multi:true,o:['风电','冶金','矿山','机床','造纸','工程机械','电机','贸易商','其他']},
  {k:'product',t:'关注产品',multi:true,o:['调心滚子','圆柱滚子','圆锥滚子','深沟球','主轴轴承','直线导轨','维修服务','其他']},
  {k:'brand',t:'在用品牌',multi:true,o:['FAG/INA','SKF','NSK','NTN','TIMKEN','国产','不清楚']},
  {k:'intent',t:'意向',multi:false,o:['高','中','低']},
@@ -167,7 +170,7 @@ function readChips(){const o={};document.querySelectorAll('#chipsCard .chips').f
 function setChips(r){document.querySelectorAll('#chipsCard .chips').forEach(g=>{const v=[].concat(r[g.dataset.k]||[]);g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(v.includes(b.textContent))))})}
 function setPhoto(p){photo=p||'';$('#photoBox').innerHTML=photo?`<img src="${photo}" alt="名片照片">`:'拍名片'}
 function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7))};img.onerror=rej;img.src=u})}
-$('#cam').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{setPhoto(await shrink(f))}catch(_){toast('照片读取失败')}e.target.value=''};
+$('#cam').onchange=$('#album').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{setPhoto(await shrink(f))}catch(_){toast('照片读取失败')}e.target.value=''};
 function fill(r){editing=r?r.id:null;['company','name','title','phone','note'].forEach(k=>$('#'+k).value=r?r[k]||'':'');setChips(r||{});setPhoto(r&&r.photo);$('#save').textContent=r?'保存修改':'保存';$('#cancel').hidden=!r}
 $('#cancel').onclick=()=>{fill(null);show('mine')};
 $('#form').onsubmit=async e=>{e.preventDefault();askMe();
