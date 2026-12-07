@@ -18,8 +18,8 @@ header img{height:18px;display:block}
 .top{display:flex;justify-content:space-between;align-items:center}
 #who{border:0;background:none;color:var(--sub);font:inherit;font-size:13px;padding:6px 0 6px 12px;white-space:nowrap;flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis}
 header img{min-width:0;max-width:60%;height:auto;max-height:18px;object-fit:contain;object-position:left}
-nav{display:flex;gap:24px;margin-top:10px}
-nav button{border:0;background:none;font:inherit;font-weight:700;color:var(--sub);padding:8px 0 10px;border-bottom:3px solid transparent}
+nav{display:flex;flex-wrap:wrap;column-gap:clamp(10px,4vw,24px);margin-top:10px}
+nav button{min-height:44px;border:0;background:none;font:inherit;font-weight:700;color:var(--sub);padding:8px 0 10px;border-bottom:3px solid transparent}
 nav button[aria-selected=true]{color:var(--ink);border-color:var(--green)}
 main{max-width:1100px;margin:0 auto;padding:16px 16px 96px}
 section[hidden]{display:none}
@@ -79,6 +79,10 @@ th{color:var(--sub);font-size:12px;white-space:nowrap}
  #print footer{margin-top:6mm;border-top:1px solid var(--line);padding-top:2mm;font-size:8pt;color:var(--sub);display:flex;justify-content:space-between}
 }
 </style>
+<script src="./team/api-origin.js"></script>
+<script>
+if (window.EXPO_API_ORIGIN) location.replace('./team/' + location.hash);
+</script>
 </head>
 <body>
 <header>
@@ -86,6 +90,7 @@ th{color:var(--sub);font-size:12px;white-space:nowrap}
  <nav role="tablist">
   <button role="tab" data-tab="add" aria-selected="true">登记</button>
   <button role="tab" data-tab="mine" aria-selected="false">我的 <span id="cnt"></span></button>
+  <button role="tab" data-tab="team" aria-selected="false">团队客户</button>
   <button role="tab" data-tab="out" aria-selected="false">导出</button>
  </nav>
 </header>
@@ -109,6 +114,9 @@ th{color:var(--sub);font-size:12px;white-space:nowrap}
  </form>
 </section>
 <section id="mine" hidden><div class="card" id="list"></div></section>
+<section id="team" hidden aria-label="团队客户">
+ <div class="card"><strong>团队同步尚未开通</strong><p>现在登记的客户保存在这台手机，可以在「我的」查看。</p></div>
+</section>
 <section id="out" hidden>
  <div class="grid" id="stats"></div>
  <div class="card">
@@ -214,10 +222,10 @@ $('#sumPdf').onclick=()=>{const rs=picked(),d=new Date();
  $('#print').innerHTML=`<img src="${document.querySelector('header img').src}" style="height:5mm" alt=""><div class="eyebrow" style="margin-top:8mm">${EVENT} / 客户登记</div><h1>客户登记汇总</h1><div class="pg"><div><b>${rs.length}</b>客户</div><div><b>${rs.filter(r=>r.intent==='高').length}</b>高意向</div>${people(rs).map(([n,c])=>`<div><b style="color:#2b2f33">${c}</b>${esc(n)}</div>`).join('')}</div><table>${tableHtml(rs)}</table><footer><span>成都维克多</span><span>${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}</span></footer>`;window.print()};
 
 /* 导航 */
-function show(t){['add','mine','out'].forEach(k=>$('#'+k).hidden=k!==t);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)))}
+function show(t){['add','mine','team','out'].forEach(k=>$('#'+k).hidden=k!==t);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)))}
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){show(b.dataset.tab);window.scrollTo(0,0)}};
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-(async()=>{await openDb();$('#who').textContent=me?('登记人：'+me):'填写登记人';await refresh();if(!me)askMe()})();
+(async()=>{if(window.EXPO_API_ORIGIN)return;await openDb();$('#who').textContent=me?('登记人：'+me):'填写登记人';await refresh();if(!me)askMe()})();
 </script>
 </body>
 </html>
